@@ -1,24 +1,17 @@
 import Vue from 'vue';
 import App from './App.vue';
 import { renderWithQiankun, qiankunWindow } from 'vite-plugin-qiankun/dist/helper';
-import { createPinia, PiniaVuePlugin } from 'pinia';
+import store from './stores';
 
 Vue.config.productionTip = false;
 
-// 安装Pinia插件
-Vue.use(PiniaVuePlugin);
-
 let instance: any = null;
-let pinia: any = null;
 
 function render(props: any = {}) {
   const { container } = props;
   
-  // 创建Pinia实例
-  pinia = createPinia();
-  
   instance = new Vue({
-    pinia,
+    store,
     render: (h) => h(App),
   }).$mount(container ? container.querySelector('#app') : '#app');
 }
@@ -51,9 +44,6 @@ renderWithQiankun({
     if (instance) {
       instance.$destroy();
       instance = null;
-    }
-    if (pinia) {
-      pinia = null;
     }
     
     // 清理全局引用

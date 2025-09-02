@@ -15,14 +15,14 @@
       <h3>跨应用通信</h3>
       <div class="message-controls">
         <input v-model="messageInput" placeholder="输入要发送的消息..." />
-        <button @click="sendMessage" :disabled="!messageInput.trim()">发送消息</button>
+        <button @click="handleSendMessage" :disabled="!messageInput.trim()">发送消息</button>
         <button @click="sendLegacyMessage">发送传统消息 (qiankun)</button>
       </div>
       
-      <div class="messages" v-if="userStore.messages.length > 0">
+      <div class="messages" v-if="messages.length > 0">
         <h4>消息历史</h4>
         <div class="message-list">
-          <div v-for="msg in userStore.messages" :key="msg.id" class="message-item">
+          <div v-for="msg in messages" :key="msg.id" class="message-item">
             <span class="message-time">{{ msg.timestamp }}</span>
             <span class="message-content">{{ msg.content }}</span>
           </div>
@@ -30,14 +30,14 @@
       </div>
     </div>
     
-    <div class="loading" v-if="userStore.isLoading">
+    <div class="loading" v-if="isLoading">
       数据加载中...
     </div>
   </div>
 </template>
 
 <script>
-import { useUserStore } from './stores/user.js';
+import { mapState, mapGetters, mapActions } from 'vuex';
 
 export default {
   name: 'App',
@@ -47,31 +47,16 @@ export default {
     };
   },
   computed: {
-    userStore() {
-      return useUserStore();
-    },
-    isLoggedIn() {
-      return this.userStore.isLoggedIn;
-    },
-    userName() {
-      return this.userStore.userName;
-    },
-    userRole() {
-      return this.userStore.userRole;
-    },
-    preferences() {
-      return this.userStore.preferences;
-    },
+    ...mapState(['user', 'preferences', 'messages', 'isLoading']),
+    ...mapGetters(['isLoggedIn', 'userName', 'userRole']),
   },
   created() {
-    const userStore = useUserStore();
-    
     // 监听传统 qiankun 全局状态变化（保持向后兼容）
     if (this.$actions) {
       this.$actions.onGlobalStateChange((state) => {
         console.log('vue2 app qiankun state change', state);
         if (state.user) {
-          userStore.setUser(state.user);
+          this.setUser(state.user); // Use action
         }
       }, true);
     }
@@ -80,9 +65,14 @@ export default {
     this.setupEventBusListeners();
   },
   methods: {
+    ...mapActions([
+      'setUser',
+      'addMessage',
+      'sendMessage',
+      'syncFromEventBus',
+      'updatePreferences'
+    ]),
     setupEventBusListeners() {
-      const userStore = useUserStore();
-      
       if (window.__GLOBAL_EVENT_BUS__ && window.__EVENTS__) {
         const eventBus = window.__GLOBAL_EVENT_BUS__;
         const EVENTS = window.__EVENTS__;
@@ -90,29 +80,27 @@ export default {
         // 监听用户登录事件
         eventBus.on(EVENTS.USER_LOGIN, (userData) => {
           console.log('[Vue2] 接收到登录事件:', userData);
-          userStore.syncFromEventBus({ type: 'user:login', data: userData });
+          this.syncFromEventBus({ type: 'user:login', data: userData });
         }, { appName: 'vue2-app' });
         
         // 监听用户登出事件
         eventBus.on(EVENTS.USER_LOGOUT, () => {
           console.log('[Vue2] 接收到登出事件');
-          userStore.syncFromEventBus({ type: 'user:logout' });
+          this.syncFromEventBus({ type: 'user:logout' });
         }, { appName: 'vue2-app' });
         
         // 监听消息接收事件
         eventBus.on(EVENTS.MESSAGE_RECEIVE, (messageData) => {
           console.log('[Vue2] 接收到消息:', messageData);
-          userStore.syncFromEventBus({ type: 'message:receive', data: messageData });
+          this.syncFromEventBus({ type: 'message:receive', data: messageData });
         }, { appName: 'vue2-app' });
       }
     },
     
-    sendMessage() {
-      if (!this.messageInput.trim()) return;
-      
-      // 通过 Pinia store 发送消息（使用事件总线）
-      this.userStore.sendMessage(this.messageInput);
-      this.messageInput = '';
+    handleSendMessage() {
+        if (!this.messageInput.trim()) return;
+        this.sendMessage(this.messageInput); // Use action
+        this.messageInput = '';
     },
     
     sendLegacyMessage() {
@@ -122,12 +110,12 @@ export default {
           message: 'Hello from Vue2 App (qiankun)' 
         });
       }
-      this.userStore.addMessage('发送传统消息: Hello from Vue2 App (qiankun)');
+      this.addMessage('发送传统消息: Hello from Vue2 App (qiankun)'); // Use action
     },
     
     toggleTheme() {
-      const newTheme = this.userStore.preferences.theme === 'light' ? 'dark' : 'light';
-      this.userStore.updatePreferences({ theme: newTheme });
+      const newTheme = this.preferences.theme === 'light' ? 'dark' : 'light';
+      this.updatePreferences({ theme: newTheme }); // Use action
     },
   },
 };
