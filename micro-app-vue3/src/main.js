@@ -1,8 +1,16 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
-import './style.css';
 import App from './App.vue';
 import { renderWithQiankun, qiankunWindow } from 'vite-plugin-qiankun/dist/helper';
+
+// 动态加载共享样式
+function loadSharedStyles() {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'http://localhost:5173/shared-styles.css'; // 主应用的shared-styles.css
+  link.id = 'shared-styles-vue3';
+  document.head.appendChild(link);
+}
 
 let instance = null;
 let pinia = null;
@@ -39,6 +47,10 @@ function render(props = {}) {
 renderWithQiankun({
   mount(props) {
     console.log('[vue3] props from main framework', props);
+    
+    // 加载共享样式
+    loadSharedStyles();
+    
     render(props);
   },
   bootstrap() {
@@ -53,6 +65,12 @@ renderWithQiankun({
       pinia = null;
     }
     
+    // 清理共享样式
+    const sharedStyles = document.getElementById('shared-styles-vue3');
+    if (sharedStyles) {
+      sharedStyles.remove();
+    }
+    
     // 清理全局引用
     delete window.__GLOBAL_EVENT_BUS__;
     delete window.__EVENTS__;
@@ -63,5 +81,6 @@ renderWithQiankun({
 
 // 单独运行时
 if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
+  loadSharedStyles(); // 独立运行时也加载共享样式
   render();
 }

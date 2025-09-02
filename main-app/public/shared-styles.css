@@ -1,0 +1,209 @@
+/**
+ * 微前端应用共享样式表
+ * 用于统一各个微应用的样式风格
+ */
+
+/* 全局主题变量初始化 */
+:root {
+  /* 默认浅色主题 */
+  --theme-primary: #1976d2;
+  --theme-secondary: #dc004e;
+  --theme-background: #ffffff;
+  --theme-surface: #f5f5f5;
+  --theme-text: #212121;
+  --theme-textSecondary: #757575;
+  --theme-border: #e0e0e0;
+  
+  /* 基础字体设置 */
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  /* 过渡效果 */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* 基础重置样式 */
+body {
+  margin: 0;
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+}
+
+#app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: left;
+}
+
+/* 全局样式 */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* 微应用容器基础样式 */
+.vue-app-container {
+  border: 2px solid var(--theme-primary);
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+  transition: all 0.3s ease;
+}
+
+/* 应用头部 */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.app-header h2 {
+  margin: 0;
+  color: var(--theme-primary);
+}
+
+/* 区块样式 */
+.user-section, .communication-section {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: var(--theme-surface);
+  border-radius: 5px;
+  border: 1px solid var(--theme-border);
+  transition: all 0.3s ease;
+}
+
+.user-section h3, .communication-section h3 {
+  margin-top: 0;
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+  padding-bottom: 5px;
+}
+
+/* 消息控制区域 */
+.message-controls {
+  margin-bottom: 15px;
+}
+
+.message-controls input {
+  width: 200px;
+  padding: 8px;
+  margin-right: 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 4px;
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+}
+
+.message-controls input:focus {
+  outline: none;
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 5px rgba(25, 118, 210, 0.3);
+}
+
+.message-controls button {
+  padding: 8px 15px;
+  margin-right: 10px;
+  background-color: var(--theme-primary);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.message-controls button:hover:not(:disabled) {
+  background-color: var(--theme-secondary);
+  transform: translateY(-1px);
+}
+
+.message-controls button:disabled {
+  background-color: var(--theme-textSecondary);
+  cursor: not-allowed;
+}
+
+/* 消息展示区域 */
+.messages {
+  margin-top: 15px;
+}
+
+.message-list {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-border);
+  border-radius: 4px;
+  padding: 10px;
+  background-color: var(--theme-background);
+}
+
+.message-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-time {
+  font-size: 12px;
+  color: var(--theme-textSecondary);
+  min-width: 120px;
+}
+
+.message-content {
+  flex: 1;
+  margin-left: 10px;
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: var(--theme-textSecondary);
+  font-style: italic;
+}
+
+/* 主题切换按钮通用样式 */
+.theme-toggle:hover {
+  background-color: var(--theme-primary) !important;
+  color: white !important;
+  transform: translateY(-1px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  
+  .vue-app-container {
+    padding: 15px;
+  }
+  
+  .message-controls input {
+    width: 100%;
+    margin-bottom: 10px;
+    margin-right: 0;
+  }
+  
+  .message-controls button {
+    width: 100%;
+    margin-bottom: 10px;
+    margin-right: 0;
+  }
+}

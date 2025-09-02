@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react';
 import eventBus, { EVENTS } from './utils/eventBus';
+import ThemeToggle from './components/ThemeToggle';
+import { initTheme } from './utils/theme';
 import './App.css';
 
 function App() {
   const [state, setState] = useState({});
 
   useEffect(() => {
+    // 初始化主题
+    initTheme();
+    
     // 获取全局actions实例
     const actions = window.__QIANKUN_ACTIONS__;
     if (!actions) {
@@ -73,6 +78,7 @@ function App() {
           <a href="/vue2">Vue 2 App</a>
           <a href="/vue3">Vue 3 App</a>
         </nav>
+        <ThemeToggle />
         <div className="user-info">
           {state.user ? (
             <>

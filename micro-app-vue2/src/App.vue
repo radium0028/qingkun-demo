@@ -1,14 +1,13 @@
 <template>
   <div id="app" class="vue-app-container">
-    <h2>Vue 2 Micro-App (Vite)</h2>
+    <div class="app-header">
+      <h2>Vue 2 Micro-App (Vite)</h2>
+      <ThemeToggle />
+    </div>
     <div class="user-section">
       <h3>用户信息</h3>
       <p v-if="isLoggedIn">欢迎, {{ userName }}! (角色: {{ userRole }})</p>
       <p v-else>用户未登录</p>
-      <div class="user-preferences" v-if="isLoggedIn">
-        <p>主题: {{ preferences.theme }} | 语言: {{ preferences.language }}</p>
-        <button @click="toggleTheme">切换主题</button>
-      </div>
     </div>
     
     <div class="communication-section">
@@ -38,9 +37,14 @@
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
+import ThemeToggle from './components/ThemeToggle.vue';
+import { initTheme } from './utils/theme';
 
 export default {
   name: 'App',
+  components: {
+    ThemeToggle
+  },
   data() {
     return {
       messageInput: '',
@@ -51,6 +55,9 @@ export default {
     ...mapGetters(['isLoggedIn', 'userName', 'userRole']),
   },
   created() {
+    // 初始化主题
+    initTheme();
+    
     // 监听传统 qiankun 全局状态变化（保持向后兼容）
     if (this.$actions) {
       this.$actions.onGlobalStateChange((state) => {
@@ -112,129 +119,11 @@ export default {
       }
       this.addMessage('发送传统消息: Hello from Vue2 App (qiankun)'); // Use action
     },
-    
-    toggleTheme() {
-      const newTheme = this.preferences.theme === 'light' ? 'dark' : 'light';
-      this.updatePreferences({ theme: newTheme }); // Use action
-    },
   },
 };
 </script>
 
 <style>
-.vue-app-container {
-  border: 2px solid #f0ad4e;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 8px;
-  font-family: Arial, sans-serif;
-}
-
-.user-section, .communication-section {
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f9f9f9;
-  border-radius: 5px;
-}
-
-.user-section h3, .communication-section h3 {
-  margin-top: 0;
-  color: #333;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 5px;
-}
-
-.user-preferences {
-  margin-top: 10px;
-  padding: 10px;
-  background-color: #e8f4f8;
-  border-radius: 4px;
-}
-
-.message-controls {
-  margin-bottom: 15px;
-}
-
-.message-controls input {
-  width: 200px;
-  padding: 8px;
-  margin-right: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.message-controls button {
-  padding: 8px 15px;
-  margin-right: 10px;
-  background-color: #f0ad4e;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  color: white;
-}
-
-.message-controls button:hover:not(:disabled) {
-  background-color: #ec971f;
-}
-
-.message-controls button:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-}
-
-.user-preferences button {
-  padding: 5px 10px;
-  background-color: #5bc0de;
-  border: none;
-  border-radius: 3px;
-  cursor: pointer;
-  color: white;
-  font-size: 12px;
-}
-
-.user-preferences button:hover {
-  background-color: #46b8da;
-}
-
-.messages {
-  margin-top: 15px;
-}
-
-.message-list {
-  max-height: 200px;
-  overflow-y: auto;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 10px;
-  background-color: white;
-}
-
-.message-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.message-item:last-child {
-  border-bottom: none;
-}
-
-.message-time {
-  font-size: 12px;
-  color: #666;
-  min-width: 120px;
-}
-
-.message-content {
-  flex: 1;
-  margin-left: 10px;
-}
-
-.loading {
-  text-align: center;
-  padding: 20px;
-  color: #666;
-  font-style: italic;
-}
+/* Vue2 应用样式 - 与Vue3保持完全一致 */
+/* 共享样式已通过 shared-styles.css 加载 */
 </style>

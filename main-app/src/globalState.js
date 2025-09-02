@@ -6,6 +6,7 @@ if (!window.__QIANKUN_ACTIONS__) {
   const initialState = {
     user: null,
     message: '',
+    theme: localStorage.getItem('global-theme') || 'light', // 添加主题状态，默认为浅色
   };
   
   // 创建全局actions并存储在window对象上

@@ -3,6 +3,15 @@ import App from './App.vue';
 import { renderWithQiankun, qiankunWindow } from 'vite-plugin-qiankun/dist/helper';
 import store from './stores';
 
+// 动态加载共享样式
+function loadSharedStyles() {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'http://localhost:5173/shared-styles.css'; // 主应用的shared-styles.css
+  link.id = 'shared-styles-vue2';
+  document.head.appendChild(link);
+}
+
 Vue.config.productionTip = false;
 
 let instance: any = null;
@@ -19,6 +28,9 @@ function render(props: any = {}) {
 renderWithQiankun({
   mount(props) {
     console.log('[vue2] props from main framework', props);
+    
+    // 加载共享样式
+    loadSharedStyles();
     
     // 将qiankun的通信方法绑定到Vue原型上
     if (props.actions) {
@@ -46,6 +58,12 @@ renderWithQiankun({
       instance = null;
     }
     
+    // 清理共享样式
+    const sharedStyles = document.getElementById('shared-styles-vue2');
+    if (sharedStyles) {
+      sharedStyles.remove();
+    }
+    
     // 清理全局引用
     delete window.__GLOBAL_EVENT_BUS__;
     delete window.__EVENTS__;
@@ -56,5 +74,6 @@ renderWithQiankun({
 
 // 单独运行时
 if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
+  loadSharedStyles(); // 独立运行时也加载共享样式
   render();
 }
