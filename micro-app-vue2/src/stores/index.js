@@ -99,7 +99,13 @@ const store = new Vuex.Store({
       
       // 通过事件总线发送到其他应用
       if (window.__GLOBAL_EVENT_BUS__) {
+        // 发送MESSAGE_SEND事件（用于其他微应用接收）
         window.__GLOBAL_EVENT_BUS__.emit('message:send', message, {
+          source: 'vue2-app'
+        });
+        
+        // 同时发送MESSAGE_RECEIVE事件（用于主应用显示）
+        window.__GLOBAL_EVENT_BUS__.emit('message:receive', message, {
           source: 'vue2-app'
         });
       }

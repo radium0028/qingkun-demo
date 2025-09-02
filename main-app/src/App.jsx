@@ -39,8 +39,33 @@ function App() {
 
     const unsubscribeMessage = eventBus.on(EVENTS.MESSAGE_SEND, (messageData) => {
       console.log('[EventBus] 主应用接收到消息:', messageData);
-      // 设置消息到qiankun全局状态
-      actions.setGlobalState({ message: messageData.content });
+      // 直接更新React状态
+      setState(prevState => ({
+        ...prevState,
+        message: messageData.content
+      }));
+      
+      // 同时设置到qiankun全局状态（供其他微应用使用）
+      actions.setGlobalState({ 
+        message: messageData.content,
+        timestamp: Date.now()
+      });
+    }, { appName: 'main-app' });
+
+    // 监听消息接收事件（用于显示从其他应用发送过来的消息）
+    const unsubscribeReceive = eventBus.on(EVENTS.MESSAGE_RECEIVE, (messageData) => {
+      console.log('[EventBus] 主应用接收到MESSAGE_RECEIVE事件:', messageData);
+      // 直接更新React状态
+      setState(prevState => ({
+        ...prevState,
+        message: messageData.content
+      }));
+      
+      // 同时设置到qiankun全局状态（供其他微应用使用）
+      actions.setGlobalState({ 
+        message: messageData.content,
+        timestamp: Date.now()
+      });
     }, { appName: 'main-app' });
 
     // 组件卸载时清理订阅
@@ -49,6 +74,7 @@ function App() {
       unsubscribeUser();
       unsubscribeLogout();
       unsubscribeMessage();
+      unsubscribeReceive();
     };
   }, []);
 
