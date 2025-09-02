@@ -2,9 +2,20 @@ import { initGlobalState } from 'qiankun';
 
 // 确保全局状态只初始化一次
 if (!window.__QIANKUN_ACTIONS__) {
+  // 从localStorage恢复用户状态
+  let savedUser = null;
+  try {
+    const savedUserStr = localStorage.getItem('global-user');
+    if (savedUserStr) {
+      savedUser = JSON.parse(savedUserStr);
+    }
+  } catch (error) {
+    console.warn('Failed to parse saved user data:', error);
+  }
+  
   // 初始化全局状态
   const initialState = {
-    user: null,
+    user: savedUser,
     message: '',
     theme: localStorage.getItem('global-theme') || 'light', // 添加主题状态，默认为浅色
   };

@@ -27,12 +27,16 @@ function App() {
     // 监听事件总线状态变化
     const unsubscribeUser = eventBus.on(EVENTS.USER_LOGIN, (userData) => {
       console.log('[EventBus] 主应用接收到登录事件:', userData);
+      // 保存到localStorage
+      localStorage.setItem('global-user', JSON.stringify(userData));
       // 设置用户状态到qiankun全局状态
       actions.setGlobalState({ user: userData });
     }, { appName: 'main-app' });
 
     const unsubscribeLogout = eventBus.on(EVENTS.USER_LOGOUT, () => {
       console.log('[EventBus] 主应用接收到登出事件');
+      // 清除localStorage
+      localStorage.removeItem('global-user');
       // 清除用户状态
       actions.setGlobalState({ user: null });
     }, { appName: 'main-app' });

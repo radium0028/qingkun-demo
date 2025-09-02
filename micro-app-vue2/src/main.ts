@@ -48,12 +48,35 @@ renderWithQiankun({
     }
     
     render(props);
+    
+    // 挂载后立即同步主应用的全局状态
+    if (props.actions && instance) {
+      // 监听全局状态变化
+      const unsubscribe = props.actions.onGlobalStateChange((state) => {
+        console.log('[Vue2] 接收到全局状态变化:', state);
+        if (state.user && instance.$store) {
+          instance.$store.dispatch('setUser', state.user);
+        }
+        if (state.user === null && instance.$store) {
+          instance.$store.dispatch('clearUser');
+        }
+      }, true);
+      
+      // 将取消订阅函数保存到实例上，用于unmount时清理
+      instance._unsubscribeGlobalState = unsubscribe;
+    }
   },
   bootstrap() {
     console.log('[vue2] app bootstraped');
   },
   unmount() {
     if (instance) {
+      // 清理全局状态订阅
+      if (instance._unsubscribeGlobalState) {
+        instance._unsubscribeGlobalState();
+        instance._unsubscribeGlobalState = null;
+      }
+      
       instance.$destroy();
       instance = null;
     }

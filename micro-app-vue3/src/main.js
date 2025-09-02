@@ -14,6 +14,7 @@ function loadSharedStyles() {
 
 let instance = null;
 let pinia = null;
+let globalStateUnsubscribe = null;
 
 function render(props = {}) {
   const { container } = props;
@@ -45,18 +46,41 @@ function render(props = {}) {
 }
 
 renderWithQiankun({
-  mount(props) {
+  async mount(props) {
     console.log('[vue3] props from main framework', props);
     
     // 加载共享样式
     loadSharedStyles();
     
     render(props);
+    
+    // 挂载后立即同步主应用的全局状态
+    if (props.actions && instance) {
+      const { useUserStore } = await import('./stores/user.js');
+      const userStore = useUserStore();
+      
+      // 监听全局状态变化
+      globalStateUnsubscribe = props.actions.onGlobalStateChange((state) => {
+        console.log('[Vue3] 接收到全局状态变化:', state);
+        if (state.user) {
+          userStore.setUser(state.user);
+        }
+        if (state.user === null) {
+          userStore.clearUser();
+        }
+      }, true);
+    }
   },
   bootstrap() {
     console.log('[vue3] app bootstraped');
   },
   unmount() {
+    // 清理全局状态订阅
+    if (globalStateUnsubscribe) {
+      globalStateUnsubscribe();
+      globalStateUnsubscribe = null;
+    }
+    
     if (instance) {
       instance.unmount();
       instance = null;
